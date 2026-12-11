@@ -15,7 +15,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # 1. Проверка идемпотентности
+      # 1. РџСЂРѕРІРµСЂРєР° РёРґРµРјРїРѕС‚РµРЅС‚РЅРѕСЃС‚Рё
       - name: Check Migration Status
         id: check_status
         shell: powershell
@@ -29,7 +29,7 @@ jobs:
             "already_migrated=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           }
 
-      # 2. Бэкап MySQL
+      # 2. Р‘СЌРєР°Рї MySQL
       - name: Backup Legacy MySQL
         if: steps.check_status.outputs.already_migrated == 'false'
         shell: powershell
@@ -45,7 +45,7 @@ jobs:
             exit 1
           }
 
-      # 3. Поднятие целевого PostgreSQL
+      # 3. РџРѕРґРЅСЏС‚РёРµ С†РµР»РµРІРѕРіРѕ PostgreSQL
       - name: Start Target PostgreSQL
         if: steps.check_status.outputs.already_migrated == 'false'
         shell: powershell
@@ -56,7 +56,7 @@ jobs:
           Write-Host "Waiting for PostgreSQL to initialize..."
           Start-Sleep -Seconds 15
 
-      # 4. Гетерогенная миграция данных через pgloader
+      # 4. Р“РµС‚РµСЂРѕРіРµРЅРЅР°СЏ РјРёРіСЂР°С†РёСЏ РґР°РЅРЅС‹С… С‡РµСЂРµР· pgloader
       - name: Run pgloader (With Schema Drop for Idempotency)
         if: steps.check_status.outputs.already_migrated == 'false'
         shell: powershell
@@ -67,14 +67,14 @@ jobs:
             mysql://root:${{ secrets.DB_MYSQL_ROOT_PASSWORD }}@mattermost-mysql/mattermost `
             postgresql://postgres:${{ secrets.DB_POSTGRES_PASSWORD }}@mattermost-postgres/mattermost
 
-      # 5. Установка флаг-файла успешной миграции
+      # 5. РЈСЃС‚Р°РЅРѕРІРєР° С„Р»Р°Рі-С„Р°Р№Р»Р° СѓСЃРїРµС€РЅРѕР№ РјРёРіСЂР°С†РёРё
       - name: Mark Migration as Completed
         if: steps.check_status.outputs.already_migrated == 'false'
         shell: powershell
         run: |
           New-Item -Path "$env:USERPROFILE\.mattermost_migration_completed" -ItemType File -Force
 
-      # 6. Развертывание обновленного стека и удаление старого MySQL
+      # 6. Р Р°Р·РІРµСЂС‚С‹РІР°РЅРёРµ РѕР±РЅРѕРІР»РµРЅРЅРѕРіРѕ СЃС‚РµРєР° Рё СѓРґР°Р»РµРЅРёРµ СЃС‚Р°СЂРѕРіРѕ MySQL
       - name: Deploy Upgraded Stack
      shell: powershell
      env:
@@ -86,7 +86,7 @@ jobs:
        docker compose -f $env:COMPOSE_FILE up -d --build --remove-orphans
        Write-Host "Waiting for Mattermost to apply internal database updates..."
        Start-Sleep -Seconds 30
-      # 7. Smoke-тест работоспособности
+      # 7. Smoke-С‚РµСЃС‚ СЂР°Р±РѕС‚РѕСЃРїРѕСЃРѕР±РЅРѕСЃС‚Рё
       - name: Run Health Checks & Verify Data
         shell: powershell
         run: |
