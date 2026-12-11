@@ -6,7 +6,7 @@ services:
       - "8065:8065"
     environment:
       - MM_SQLSETTINGS_DRIVERNAME=mysql
-      - MM_SQLSETTINGS_DATASOURCE=root:MySqlRootPass123@tcp(mattermost-mysql:3306)/mattermost?charset=utf8mb4,utf8&writeTimeout=30s
+      - MM_SQLSETTINGS_DATASOURCE=root:CHANGE_ME@tcp(mattermost-mysql:3306)/mattermost?charset=utf8mb4,utf8&writeTimeout=30s
       - MM_SERVICESETTINGS_SITEURL=http://localhost:8065
       - MM_TEAMSSETTINGS_ENABLEOPENSERVER=false
     volumes:
@@ -22,10 +22,10 @@ services:
     image: mysql:8.0
     container_name: mattermost-mysql
     environment:
-      - MYSQL_ROOT_PASSWORD=MySqlRootPass123
+      - MYSQL_ROOT_PASSWORD=CHANGE_ME
       - MYSQL_DATABASE=mattermost
       - MYSQL_USER=mmuser
-      - MYSQL_PASSWORD=MySqlUserPass123
+      - MYSQL_PASSWORD=CHANGE_ME
       - TZ=UTC
     command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_general_ci"]
     volumes:
