@@ -76,15 +76,16 @@ jobs:
 
       # 6. Развертывание обновленного стека и удаление старого MySQL
       - name: Deploy Upgraded Stack
-        shell: powershell
-        env:
-          DB_POSTGRES_PASSWORD: ${{ secrets.DB_POSTGRES_PASSWORD }}
-        run: |
-          Write-Host "Launching Upgraded Mattermost Stack..."
-          docker compose -f $env:COMPOSE_FILE up -d --build --remove-orphans
-          Write-Host "Waiting for Mattermost to apply internal database updates..."
-          Start-Sleep -Seconds 30
-
+     shell: powershell
+     env:
+       DB_POSTGRES_PASSWORD: ${{ secrets.DB_POSTGRES_PASSWORD }}
+     run: |
+       Write-Host "Removing legacy containers..."
+       docker rm -f mattermost mattermost-mysql 2>$null
+       Write-Host "Launching Upgraded Mattermost Stack..."
+       docker compose -f $env:COMPOSE_FILE up -d --build --remove-orphans
+       Write-Host "Waiting for Mattermost to apply internal database updates..."
+       Start-Sleep -Seconds 30
       # 7. Smoke-тест работоспособности
       - name: Run Health Checks & Verify Data
         shell: powershell
