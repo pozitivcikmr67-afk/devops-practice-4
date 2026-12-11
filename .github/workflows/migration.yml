@@ -18,7 +18,7 @@ jobs:
       # 1. Проверка идемпотентности
       - name: Check Migration Status
         id: check_status
-        shell: pwsh
+        shell: powershell
         run: |
           $flagPath = "$env:USERPROFILE\.mattermost_migration_completed"
           if (Test-Path $flagPath) {
@@ -32,7 +32,7 @@ jobs:
       # 2. Бэкап MySQL
       - name: Backup Legacy MySQL
         if: steps.check_status.outputs.already_migrated == 'false'
-        shell: pwsh
+        shell: powershell
         run: |
           Write-Host "Creating timestamped backup of MySQL..."
           $backupName = "mattermost_mysql_backup_${{ github.run_id }}.sql"
@@ -48,7 +48,7 @@ jobs:
       # 3. Поднятие целевого PostgreSQL
       - name: Start Target PostgreSQL
         if: steps.check_status.outputs.already_migrated == 'false'
-        shell: pwsh
+        shell: powershell
         env:
           DB_POSTGRES_PASSWORD: ${{ secrets.DB_POSTGRES_PASSWORD }}
         run: |
@@ -59,7 +59,7 @@ jobs:
       # 4. Гетерогенная миграция данных через pgloader
       - name: Run pgloader (With Schema Drop for Idempotency)
         if: steps.check_status.outputs.already_migrated == 'false'
-        shell: pwsh
+        shell: powershell
         run: |
           Write-Host "Migrating schema and data from MySQL to PostgreSQL..."
           docker run --rm --network=mattermost_network mattermost/mattermost-pgloader:latest pgloader `
@@ -70,13 +70,13 @@ jobs:
       # 5. Установка флаг-файла успешной миграции
       - name: Mark Migration as Completed
         if: steps.check_status.outputs.already_migrated == 'false'
-        shell: pwsh
+        shell: powershell
         run: |
           New-Item -Path "$env:USERPROFILE\.mattermost_migration_completed" -ItemType File -Force
 
       # 6. Развертывание обновленного стека и удаление старого MySQL
       - name: Deploy Upgraded Stack
-        shell: pwsh
+        shell: powershell
         env:
           DB_POSTGRES_PASSWORD: ${{ secrets.DB_POSTGRES_PASSWORD }}
         run: |
@@ -87,7 +87,7 @@ jobs:
 
       # 7. Smoke-тест работоспособности
       - name: Run Health Checks & Verify Data
-        shell: pwsh
+        shell: powershell
         run: |
           Write-Host "Running Smoke Tests..."
           try {
